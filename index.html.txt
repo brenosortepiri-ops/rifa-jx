@@ -1,0 +1,137 @@
+
+<html>
+<body>
+	Página HTML 
+	<script type="text/javascript">
+		<!--
+		
+			/* escreva seu código aqui.*/
+			
+		//-->
+	</script>
+
+</body>
+</html>
+
+		<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rifa da Jx</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #f7f7f7; margin:0; padding:0; }
+  header { background: #4CAF50; color: #fff; text-align: center; padding: 20px; }
+  main { max-width: 800px; margin: 30px auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+  h2, h3 { text-align: center; color: #333; }
+  .countdown { font-size: 20px; text-align: center; margin: 20px 0; }
+  .numbers { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 20px; }
+  .number { padding: 10px 15px; border: 1px solid #4CAF50; border-radius: 5px; cursor: pointer; transition: 0.3s; }
+  .number.selected { background: #4CAF50; color: #fff; }
+  .number.sold { background: #ccc; color: #666; cursor: not-allowed; }
+  form { display: flex; flex-direction: column; gap: 10px; }
+  input, button { padding: 10px; font-size: 16px; border-radius: 5px; border: 1px solid #ccc; }
+  button { background: #4CAF50; color: #fff; font-weight: bold; cursor: pointer; border: none; transition: 0.3s; }
+  button:hover { background: #45a049; }
+  .pix-qr { text-align: center; margin-top: 20px; }
+  img { max-width: 200px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Rifa Solidária</h1>
+</header>
+<main>
+  <h2>Compre sua rifa e ajude a causa!</h2>
+  <div class="countdown" id="countdown"></div>
+
+  <h3>Números disponíveis</h3>
+  <div class="numbers" id="numbers"></div>
+
+  <h3>Preencha seus dados</h3>
+  <form id="buyForm">
+    <input type="text" id="name" placeholder="Seu nome" required>
+    <input type="email" id="email" placeholder="Seu e-mail" required>
+    <input type="text" id="numberSelected" placeholder="Número escolhido" readonly required>
+    <button type="submit">Gerar QR Code Pix</button>
+  </form>
+
+  <div class="pix-qr" id="pixQr"></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+<script>
+// Contagem regressiva
+const countDownDate = new Date("Oct 30, 2025 18:00:00").getTime();
+const countdownEl = document.getElementById("countdown");
+setInterval(() => {
+  const now = new Date().getTime();
+  const distance = countDownDate - now;
+  if (distance < 0) {
+    countdownEl.innerHTML = "Sorteio realizado!";
+    return;
+  }
+  const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000*60*60));
+  const minutes = Math.floor((distance % (1000*60*60)) / (1000*60));
+  const seconds = Math.floor((distance % (1000*60)) / 1000);
+  countdownEl.innerHTML = `Sorteio em: ${days}d ${hours}h ${minutes}m ${seconds}s`;
+}, 1000);
+
+// Lista de números
+const numbersEl = document.getElementById("numbers");
+const numberSelectedInput = document.getElementById("numberSelected");
+const totalNumbers = 50;
+let soldNumbers = [];
+
+function renderNumbers(){
+  numbersEl.innerHTML = '';
+  for(let i=1; i<=totalNumbers; i++){
+    const numEl = document.createElement("div");
+    numEl.className = "number";
+    numEl.textContent = i;
+    if(soldNumbers.includes(i)) numEl.classList.add("sold");
+    numEl.addEventListener("click", () => {
+      if(soldNumbers.includes(i)) return;
+      document.querySelectorAll(".number").forEach(n => n.classList.remove("selected"));
+      numEl.classList.add("selected");
+      numberSelectedInput.value = i;
+    });
+    numbersEl.appendChild(numEl);
+  }
+}
+renderNumbers();
+
+// Formulário
+document.getElementById("buyForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  const name = document.getElementById("name").value;
+  const email = document.getElementById("email").value;
+  const number = parseInt(document.getElementById("numberSelected").value);
+  if(!number){
+    alert("Escolha um número!");
+    return;
+  }
+  if(soldNumbers.includes(number)){
+    alert("Número já vendido! Escolha outro.");
+    return;
+  }
+  soldNumbers.push(number);
+  renderNumbers();
+
+  // Gerar QR Code Pix (substitua pelo seu Pix real)
+  const pixCode = `00020101021126330014br.gov.bcb.pix0111705267791105204000053039865802BR5923Luis Breno Fernandes Da6009SAO PAULO61080131010062070503***63045486`;
+
+  document.getElementById("pixQr").innerHTML = `<p>Escaneie o QR Code para pagar R$ 10,00</p>`;
+  QRCode.toDataURL(pixCode)
+    .then(url => {
+      document.getElementById("pixQr").innerHTML += `<img src="${url}" alt="QR Code Pix">`;
+    })
+    .catch(err => {
+      console.error(err);
+      alert("Erro ao gerar QR Code.");
+    });
+});
+</script>
+</body>
+</html>
